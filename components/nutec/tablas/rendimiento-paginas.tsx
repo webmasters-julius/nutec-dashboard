@@ -15,7 +15,7 @@ import { Pagination } from "@/components/base/pagination/pagination";
 import { Table, TableBody, TableCell, TableColumn, TableHeader, TableRow } from "@/components/base/table/table";
 import { ChevronSortDown } from "@/components/foundations/icons/chevrons";
 import { Ayuda } from "@/components/nutec/ayuda";
-import { formatoDuracion, formatoEntero, formatoPorcentaje, GUION } from "@/lib/formato";
+import { formatoDuracion, formatoEntero, formatoPorcentaje, GUION, SIN_MEDIR } from "@/lib/formato";
 import { AYUDA, ROTULO } from "@/lib/textos-ayuda";
 import type { FilaPagina } from "@/lib/datos/resumen";
 import { cx } from "@/utils/cx";
@@ -150,7 +150,13 @@ export function RendimientoPaginas({ filas }: { filas: FilaPagina[] }) {
         ),
         cell: ({ row }) => (
           <span className="tabular-nums whitespace-nowrap">
-            {row.original.tiempoPromedio === null ? GUION : formatoDuracion(row.original.tiempoPromedio)}
+            {row.original.tiempoSinMedir ? (
+              <span className="text-text-tertiary">{SIN_MEDIR}</span>
+            ) : row.original.tiempoPromedio === null ? (
+              GUION
+            ) : (
+              formatoDuracion(row.original.tiempoPromedio)
+            )}
           </span>
         ),
       },
@@ -180,7 +186,13 @@ export function RendimientoPaginas({ filas }: { filas: FilaPagina[] }) {
         ),
         cell: ({ row }) => (
           <span className="tabular-nums">
-            {row.original.tasaConversion === null ? GUION : formatoPorcentaje(row.original.tasaConversion)}
+            {row.original.tasaConversionSinMedir ? (
+              <span className="text-text-tertiary">{SIN_MEDIR}</span>
+            ) : row.original.tasaConversion === null ? (
+              GUION
+            ) : (
+              formatoPorcentaje(row.original.tasaConversion)
+            )}
           </span>
         ),
       },

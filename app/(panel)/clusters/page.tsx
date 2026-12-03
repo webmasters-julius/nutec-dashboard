@@ -14,17 +14,17 @@ import { SinAcceso } from "@/components/nutec/sin-acceso";
 import { exigirAcceso } from "@/lib/acceso-servidor";
 import { hoyEnMexico, type FechaISO } from "@/lib/fechas";
 import { formatoEntero, formatoFechaLarga } from "@/lib/formato";
-import { ATAJOS, PRIMER_DIA, resolverPeriodo, seleccionDesdeParametros, type Atajo } from "@/lib/periodos";
+import { ATAJOS, resolverPeriodo, seleccionDesdeParametros, type Atajo } from "@/lib/periodos";
 import { obtenerEstrategia } from "@/lib/datos/estrategia";
 import { usaDatosDeEjemplo } from "@/lib/datos";
 
 export const metadata: Metadata = { title: "Estrategia por cluster · Dashboard SEO · NUTEC" };
 
 /** Días que cubre cada atajo para SEMrush, para marcarlos en el selector de fechas. */
-function rangosAtajos(datosHasta: FechaISO | null, hoy: FechaISO) {
+function rangosAtajos(datosHasta: FechaISO | null, hoy: FechaISO, primerDia: FechaISO) {
   const r: Partial<Record<Atajo, { desde: FechaISO; hasta: FechaISO }>> = {};
   for (const atajo of ATAJOS) {
-    const p = resolverPeriodo({ tipo: "atajo", atajo }, "semrush", datosHasta, hoy);
+    const p = resolverPeriodo({ tipo: "atajo", atajo }, "semrush", datosHasta, hoy, primerDia);
     if (p.estado === "con-datos") r[atajo] = { desde: p.actual.desde, hasta: p.actual.hasta };
   }
   return r;
@@ -55,7 +55,7 @@ async function Estrategia({ searchParams }: { searchParams: PageProps<"/clusters
           </LinkButton>
         </div>
         {/* Un solo selector de fechas para toda la vista. */}
-        <SelectorRango seleccion={seleccion} hoy={hoy} rangos={rangosAtajos(m.bloque.datosHasta, hoy)} ruta="/clusters" />
+        <SelectorRango seleccion={seleccion} hoy={hoy} rangos={rangosAtajos(m.bloque.datosHasta, hoy, m.primerDia)} ruta="/clusters" />
       </header>
 
       {periodo.estado !== "con-datos" ? (
@@ -69,7 +69,7 @@ async function Estrategia({ searchParams }: { searchParams: PageProps<"/clusters
             <EncabezadoBloque titulo="Visibilidad orgánica · SEMrush" bloque={m.bloque} hoy={hoy} />
             {m.recortadoAlPrimerDia && (
               <p className="text-body-regular text-text-secondary">
-                La posición se mide desde el {formatoFechaLarga(PRIMER_DIA.semrush)} de {PRIMER_DIA.semrush.slice(0, 4)}.
+                La posición se mide desde el {formatoFechaLarga(m.primerDia)} de {m.primerDia.slice(0, 4)}.
               </p>
             )}
             <TarjetasRastreadas indicadores={m.organica.indicadores} diario={m.organica.diario} />

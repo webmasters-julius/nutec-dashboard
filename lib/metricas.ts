@@ -19,9 +19,10 @@ export type SumasGa4 = {
   sesiones: number;
   sesionesConEngagement: number;
   conversiones: number;
-  sesionesConConversion: number;
-  /** Segundos de interacción (userEngagementDuration de GA4) de esas sesiones. */
-  segundosInteraccion: number;
+  /** null cuando la fuente no entrega la columna (sin medir); un cero afirmaría que ninguna sesión convirtió. */
+  sesionesConConversion: number | null;
+  /** Segundos de interacción (userEngagementDuration de GA4) de esas sesiones; null cuando no se midieron. */
+  segundosInteraccion: number | null;
 };
 
 export const SUMAS_GSC_VACIAS: SumasGsc = { impresiones: 0, clics: 0, posicionPorImpresiones: 0 };
@@ -29,9 +30,14 @@ export const SUMAS_GA4_VACIAS: SumasGa4 = {
   sesiones: 0,
   sesionesConEngagement: 0,
   conversiones: 0,
-  sesionesConConversion: 0,
-  segundosInteraccion: 0,
+  sesionesConConversion: null,
+  segundosInteraccion: null,
 };
+
+/** Suma que conserva "sin medir": null + null = null; null + n = n (solo cuenta lo medido). */
+function sumaConNulos(a: number | null, b: number | null): number | null {
+  return a === null && b === null ? null : (a ?? 0) + (b ?? 0);
+}
 
 export function sumarGsc(a: SumasGsc, b: SumasGsc): SumasGsc {
   return {
@@ -46,8 +52,8 @@ export function sumarGa4(a: SumasGa4, b: SumasGa4): SumasGa4 {
     sesiones: a.sesiones + b.sesiones,
     sesionesConEngagement: a.sesionesConEngagement + b.sesionesConEngagement,
     conversiones: a.conversiones + b.conversiones,
-    sesionesConConversion: a.sesionesConConversion + b.sesionesConConversion,
-    segundosInteraccion: a.segundosInteraccion + b.segundosInteraccion,
+    sesionesConConversion: sumaConNulos(a.sesionesConConversion, b.sesionesConConversion),
+    segundosInteraccion: sumaConNulos(a.segundosInteraccion, b.segundosInteraccion),
   };
 }
 
@@ -66,8 +72,9 @@ export function posicionPromedio(s: SumasGsc): number | null {
   return tasa(s.posicionPorImpresiones, s.impresiones);
 }
 
-/** Tasa de conversión = sesiones con al menos una conversión / sesiones. */
+/** Tasa de conversión = sesiones con al menos una conversión / sesiones. null si no se midió. */
 export function tasaConversion(s: SumasGa4): number | null {
+  if (s.sesionesConConversion === null) return null;
   return tasa(s.sesionesConConversion, s.sesiones);
 }
 
@@ -77,6 +84,7 @@ export function tasaConversion(s: SumasGa4): number | null {
  * interacción promedio por sesión" del informe de páginas de destino de GA4.
  */
 export function tiempoPromedioPorSesion(s: SumasGa4): number | null {
+  if (s.segundosInteraccion === null) return null;
   return tasa(s.segundosInteraccion, s.sesiones);
 }
 

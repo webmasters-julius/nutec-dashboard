@@ -73,14 +73,19 @@ export type { PuntoSumas } from "@/lib/series";
 export type FilaPagina = {
   path: string;
   sesiones: number;
-  /** Segundos de interacción promedio por sesión; null sin sesiones. */
+  /** Segundos de interacción promedio por sesión; null sin sesiones o sin medir. */
   tiempoPromedio: number | null;
+  /** La fuente no entregó los segundos de interacción: se muestra s/m, no 0 s. */
+  tiempoSinMedir: boolean;
   conversiones: number;
-  /** null si la página no tuvo sesiones (la tasa no está definida). */
+  /** null si la página no tuvo sesiones (la tasa no está definida) o si no se midió. */
   tasaConversion: number | null;
+  /** La fuente no entregó las sesiones con conversión: se muestra s/m, no 0.0%. */
+  tasaConversionSinMedir: boolean;
 };
 
-export type PasoEmbudo = { id: string; nombre: string; ayuda: string; valor: number; deLaPrimera: number | null };
+/** valor es null cuando el paso no se midió (se muestra s/m). */
+export type PasoEmbudo = { id: string; nombre: string; ayuda: string; valor: number | null; deLaPrimera: number | null };
 
 export type ModeloResumen = {
   hoy: FechaISO;
@@ -269,8 +274,8 @@ async function bloqueGa4(seleccion: Seleccion, hoy: FechaISO): Promise<ModeloRes
     return { fuente: "ga4", datosHasta, periodo, indicadores: [], granularidad: "dia", serie: [], diario: [], rangosAtajos: rangosAtajos(datosHasta, hoy), embudo: null };
   }
   const [dias, diasAnt] = await Promise.all([
-    repo.ga4PorDia(periodo.actual, CANAL_ORGANICO),
-    periodo.anterior ? repo.ga4PorDia(periodo.anterior, CANAL_ORGANICO) : Promise.resolve([] as FilaGa4Dia[]),
+    repo.ga4SitioPorDia(periodo.actual, CANAL_ORGANICO),
+    periodo.anterior ? repo.ga4SitioPorDia(periodo.anterior, CANAL_ORGANICO) : Promise.resolve([] as FilaGa4Dia[]),
   ]);
   const act = total<SumasGa4>(dias, sumarGa4, SUMAS_GA4_VACIAS);
   const ant = total<SumasGa4>(diasAnt, sumarGa4, SUMAS_GA4_VACIAS);
@@ -318,7 +323,7 @@ async function bloqueGa4(seleccion: Seleccion, hoy: FechaISO): Promise<ModeloRes
           { id: "sesiones", nombre: "Sesiones orgánicas", ayuda: AYUDA.embudoSesiones, valor: act.sesiones },
           { id: "interaccion", nombre: "Sesiones con interacción", ayuda: AYUDA.embudoInteraccion, valor: act.sesionesConEngagement },
           { id: "conversion", nombre: "Sesiones con conversión", ayuda: AYUDA.embudoConversion, valor: act.sesionesConConversion },
-        ].map((p) => ({ ...p, deLaPrimera: tasa(p.valor, act.sesiones) })),
+        ].map((p) => ({ ...p, deLaPrimera: p.valor === null ? null : tasa(p.valor, act.sesiones) })),
         tasaConversion: tasaConversion(act),
       };
 
@@ -343,8 +348,10 @@ async function tablaPaginas(ga4: ModeloResumen["ga4"], hoy: FechaISO): Promise<F
     path: p.path,
     sesiones: p.sesiones,
     tiempoPromedio: tiempoPromedioPorSesion(p),
+    tiempoSinMedir: p.segundosInteraccion === null,
     conversiones: p.conversiones,
     tasaConversion: tasaConversion(p),
+    tasaConversionSinMedir: p.sesionesConConversion === null,
   }));
 }
 

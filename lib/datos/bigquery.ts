@@ -3,7 +3,7 @@ import "server-only";
 import { BigQuery, type Query } from "@google-cloud/bigquery";
 import { cacheLife } from "next/cache";
 import type { FechaISO } from "@/lib/fechas";
-import type { Fuente, Ventana } from "@/lib/periodos";
+import { PRIMER_DIA, type Fuente, type Ventana } from "@/lib/periodos";
 import type {
   FilaGa4Dia,
   FilaGa4Pagina,
@@ -80,6 +80,8 @@ function fechaParam(valor: FechaISO) {
 }
 
 const n = (v: unknown) => Number(v ?? 0);
+/** Conserva NULL: SUM de una columna vacía es NULL en BigQuery y significa "sin medir", no cero. */
+const nn = (v: unknown) => (v === null || v === undefined ? null : Number(v));
 
 async function consultar<T>(query: Query): Promise<T[]> {
   const [filas] = await bigquery().query({ ...query, useLegacySql: false, maximumBytesBilled: BYTES_MAXIMOS });
@@ -101,6 +103,17 @@ async function ultimoDia(fuente: Fuente, hoy: FechaISO): Promise<FechaISO | null
     params: { hoy: fechaParam(hoy) },
   });
   return filas[0]?.ultimo ? aFecha(filas[0].ultimo) : null;
+}
+
+async function primerDia(fuente: Fuente, hoy: FechaISO): Promise<FechaISO | null> {
+  "use cache";
+  cacheLife("hours");
+  const filas = await consultar<{ primero: unknown }>({
+    query: `SELECT MIN(fecha) AS primero FROM ${tabla(TABLA_ULTIMO_DIA[fuente])}
+            WHERE fecha BETWEEN @desde AND @hoy`,
+    params: { desde: fechaParam(PRIMER_DIA[fuente]), hoy: fechaParam(hoy) },
+  });
+  return filas[0]?.primero ? aFecha(filas[0].primero) : null;
 }
 
 const SUMAS_GSC = `SUM(impresiones) AS impresiones, SUM(clics) AS clics,
@@ -127,8 +140,8 @@ const sumasGa4 = (f: CrudaGa4) => ({
   sesiones: n(f.sesiones),
   sesionesConEngagement: n(f.sesiones_con_engagement),
   conversiones: n(f.conversiones),
-  sesionesConConversion: n(f.sesiones_con_conversion),
-  segundosInteraccion: n(f.segundos_interaccion),
+  sesionesConConversion: nn(f.sesiones_con_conversion),
+  segundosInteraccion: nn(f.segundos_interaccion),
 });
 
 async function gscSitioPorDia(v: Ventana): Promise<FilaGscDia[]> {
@@ -154,15 +167,25 @@ async function gscPorPagina(v: Ventana): Promise<FilaGscPagina[]> {
   return filas.map((f) => ({ path: f.path, url_completa: f.url_completa, ...sumasGsc(f) }));
 }
 
-async function ga4PorDia(v: Ventana, canal: string): Promise<FilaGa4Dia[]> {
+async function ga4SitioPorDia(v: Ventana, canal: string): Promise<FilaGa4Dia[]> {
   "use cache";
   cacheLife("hours");
-  const filas = await consultar<CrudaGa4 & { fecha: unknown }>({
-    query: `SELECT fecha, ${SUMAS_GA4} FROM ${tabla("fact_ga4_pagina_dia")}
+  const filas = await consultar<{ fecha: unknown; sesiones: unknown; sesiones_con_engagement: unknown; conversiones: unknown }>({
+    query: `SELECT fecha, SUM(sesiones) AS sesiones, SUM(sesiones_con_engagement) AS sesiones_con_engagement,
+                   SUM(conversiones) AS conversiones
+            FROM ${tabla("fact_ga4_sitio_dia")}
             WHERE fecha BETWEEN @desde AND @hasta AND canal = @canal GROUP BY fecha ORDER BY fecha`,
     params: { desde: fechaParam(v.desde), hasta: fechaParam(v.hasta), canal },
   });
-  return filas.map((f) => ({ fecha: aFecha(f.fecha), ...sumasGa4(f) }));
+  return filas.map((f) => ({
+    fecha: aFecha(f.fecha),
+    sesiones: n(f.sesiones),
+    sesionesConEngagement: n(f.sesiones_con_engagement),
+    conversiones: n(f.conversiones),
+    // La tabla del sitio no las trae: sin medir, no cero.
+    sesionesConConversion: null,
+    segundosInteraccion: null,
+  }));
 }
 
 async function ga4PorPagina(v: Ventana, canal: string): Promise<FilaGa4Pagina[]> {
@@ -178,24 +201,26 @@ async function ga4PorPagina(v: Ventana, canal: string): Promise<FilaGa4Pagina[]>
 
 // ── SEMrush ───────────────────────────────────────────────────────────────
 
-/** Tabla de dimensión (tres filas): no está particionada por fecha. */
+/** Tabla de dimensión (un renglón por cluster): no está particionada por fecha. */
 async function clusters(): Promise<DimCluster[]> {
   "use cache";
   cacheLife("hours");
-  return consultar<DimCluster>({
+  // cluster_id es INT64 en BigQuery y el cliente lo entrega como número; la app lo maneja como texto.
+  const filas = await consultar<Omit<DimCluster, "cluster_id"> & { cluster_id: unknown }>({
     query: `SELECT cluster_id, numero, nombre, familia, etiqueta_semrush, url_objetivo, path_objetivo
             FROM ${tabla("dim_cluster")} ORDER BY numero`,
   });
+  return filas.map((f) => ({ ...f, cluster_id: String(f.cluster_id) }));
 }
 
 /** Tabla de dimensión (las búsquedas rastreadas): no está particionada por fecha. */
 async function keywords(): Promise<DimKeyword[]> {
   "use cache";
   cacheLife("hours");
-  const filas = await consultar<Omit<DimKeyword, "volumen"> & { volumen: unknown }>({
+  const filas = await consultar<Omit<DimKeyword, "volumen" | "cluster_id"> & { volumen: unknown; cluster_id: unknown }>({
     query: `SELECT keyword_id, cluster_id, keyword, rol, volumen FROM ${tabla("dim_keyword")}`,
   });
-  return filas.map((f) => ({ ...f, keyword_id: String(f.keyword_id), volumen: f.volumen === null ? null : n(f.volumen) }));
+  return filas.map((f) => ({ ...f, keyword_id: String(f.keyword_id), cluster_id: String(f.cluster_id), volumen: f.volumen === null ? null : n(f.volumen) }));
 }
 
 async function rankDiario(v: Ventana): Promise<FactRankDaily[]> {
@@ -220,9 +245,10 @@ async function rankDiario(v: Ventana): Promise<FactRankDaily[]> {
 
 export const repositorioBigQuery: RepositorioMarts = {
   ultimoDia,
+  primerDia,
   gscSitioPorDia,
   gscPorPagina,
-  ga4PorDia,
+  ga4SitioPorDia,
   ga4PorPagina,
   clusters,
   keywords,

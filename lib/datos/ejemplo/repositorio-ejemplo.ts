@@ -1,6 +1,6 @@
 import { sumarDias, type FechaISO } from "@/lib/fechas";
 import { SUMAS_GA4_VACIAS, SUMAS_GSC_VACIAS, sumarGa4, sumarGsc, type SumasGa4, type SumasGsc } from "@/lib/metricas";
-import type { Fuente, Ventana } from "@/lib/periodos";
+import { PRIMER_DIA, type Fuente, type Ventana } from "@/lib/periodos";
 import type { RepositorioMarts } from "@/lib/datos/repositorio";
 import type { FactGa4PaginaDia, FactGscSitioDia } from "@/lib/datos/tipos";
 import { generarMarts, type MartsDeEjemplo } from "@/lib/datos/ejemplo/generador";
@@ -62,6 +62,14 @@ export function crearRepositorioEjemplo(hoy: FechaISO): RepositorioMarts {
       return ultimo;
     },
 
+    async primerDia(fuente: Fuente, diaHoy: FechaISO) {
+      const filas: { fecha: FechaISO }[] =
+        fuente === "gsc" ? m().fact_gsc_sitio_dia : fuente === "ga4" ? m().fact_ga4_pagina_dia : m().fact_rank_daily;
+      let primero: FechaISO | null = null;
+      for (const f of filas) if (f.fecha >= PRIMER_DIA[fuente] && f.fecha <= diaHoy && (!primero || f.fecha < primero)) primero = f.fecha;
+      return primero;
+    },
+
     async gscSitioPorDia(v) {
       const filas = m().fact_gsc_sitio_dia.filter((f) => enVentana(f, v));
       return agrupar(filas, (f) => f.fecha, gsc, sumarGsc, SUMAS_GSC_VACIAS).map((g) => ({ fecha: g.primera.fecha, ...g.s }));
@@ -76,7 +84,8 @@ export function crearRepositorioEjemplo(hoy: FechaISO): RepositorioMarts {
       }));
     },
 
-    async ga4PorDia(v, canal) {
+    // Los datos de ejemplo miden por página de entrada: la suma de las páginas es el total del sitio.
+    async ga4SitioPorDia(v, canal) {
       const filas = m().fact_ga4_pagina_dia.filter((f) => enVentana(f, v) && f.canal === canal);
       return agrupar(filas, (f) => f.fecha, ga4, sumarGa4, SUMAS_GA4_VACIAS).map((g) => ({ fecha: g.primera.fecha, ...g.s }));
     },

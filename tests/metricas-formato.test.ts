@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcularCambio, ctr, posicionPromedio, sumarGsc, tasaConversion } from "@/lib/metricas";
+import { calcularCambio, ctr, posicionPromedio, SUMAS_GA4_VACIAS, sumarGa4, sumarGsc, tasaConversion, tiempoPromedioPorSesion } from "@/lib/metricas";
 import { formatoEntero, formatoPorcentaje, formatoRango, textoCambio } from "@/lib/formato";
 
 describe("los porcentajes se recalculan, no se promedian", () => {
@@ -24,6 +24,27 @@ describe("los porcentajes se recalculan, no se promedian", () => {
 
   it("sin denominador no hay tasa", () => {
     expect(ctr({ impresiones: 0, clics: 0, posicionPorImpresiones: 0 })).toBeNull();
+  });
+});
+
+describe("sin medir no es cero (GA4)", () => {
+  const sinMedir = { sesiones: 100, sesionesConEngagement: 90, conversiones: 2, sesionesConConversion: null, segundosInteraccion: null };
+
+  it("si la fuente no entrega sesiones con conversión ni segundos, la tasa y el tiempo son null, no 0", () => {
+    expect(tasaConversion(sinMedir)).toBeNull();
+    expect(tiempoPromedioPorSesion(sinMedir)).toBeNull();
+  });
+
+  it("sumar columnas sin medir conserva null; sumar con una medida cuenta solo lo medido", () => {
+    expect(sumarGa4(SUMAS_GA4_VACIAS, sinMedir).sesionesConConversion).toBeNull();
+    expect(sumarGa4(sinMedir, { ...sinMedir, sesionesConConversion: 4, segundosInteraccion: 600 })).toMatchObject({
+      sesionesConConversion: 4,
+      segundosInteraccion: 600,
+    });
+  });
+
+  it("un cero medido sigue siendo cero", () => {
+    expect(tasaConversion({ ...sinMedir, sesionesConConversion: 0 })).toBe(0);
   });
 });
 

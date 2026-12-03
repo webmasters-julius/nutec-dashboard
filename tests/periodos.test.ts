@@ -70,6 +70,11 @@ describe("sin periodo de comparación", () => {
     expect(p.estado === "con-datos" && p.anterior).toBeNull();
   });
 
+  it("si el histórico de la fuente empieza después de lo documentado, el periodo se recorta a ese día", () => {
+    const p = resolverPeriodo(atajo("ultimos-28"), "semrush", "2026-12-03", "2026-12-03", "2026-12-03");
+    expect(p).toEqual({ estado: "con-datos", actual: { desde: "2026-12-03", hasta: "2026-12-03", dias: 1 }, anterior: null });
+  });
+
   it("mes anterior de enero no tiene comparación (diciembre de 2025 no existe)", () => {
     const p = resolverPeriodo(atajo("mes-anterior"), "ga4", "2026-02-02", "2026-02-03");
     expect(p.estado === "con-datos" && p.anterior).toBeNull();

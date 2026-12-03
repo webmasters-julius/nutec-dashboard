@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Ayuda } from "@/components/nutec/ayuda";
-import { formatoEntero, formatoPorcentaje, GUION } from "@/lib/formato";
+import { formatoEntero, formatoPorcentaje, GUION, SIN_MEDIR } from "@/lib/formato";
 import { AYUDA } from "@/lib/textos-ayuda";
 import type { PasoEmbudo } from "@/lib/datos/resumen";
 import { cx } from "@/utils/cx";
@@ -44,7 +44,7 @@ function forma(alto: number, siguiente: number | null): string {
 export function Embudo({ titulo, pasos }: { titulo: string; pasos: PasoEmbudo[] }) {
   const [activo, setActivo] = useState<string | null>(null);
   const maximo = Math.max(pasos[0]?.valor ?? 0, 1);
-  const altos = pasos.map((p) => Math.max((p.valor / maximo) * ALTO, ALTO_MINIMO));
+  const altos = pasos.map((p) => Math.max(((p.valor ?? 0) / maximo) * ALTO, ALTO_MINIMO));
 
   return (
     <section className="flex min-w-0 flex-col gap-5 rounded-2xl bg-background-secondary-default px-4 pt-4 pb-4">
@@ -55,7 +55,7 @@ export function Embudo({ titulo, pasos }: { titulo: string; pasos: PasoEmbudo[] 
           const atenuado = activo !== null && activo !== p.id;
           // El porcentaje del último paso respecto del primero es la tasa de conversión.
           const esUltimo = i === pasos.length - 1;
-          const porcentaje = p.deLaPrimera === null ? GUION : formatoPorcentaje(p.deLaPrimera);
+          const porcentaje = p.valor === null ? SIN_MEDIR : p.deLaPrimera === null ? GUION : formatoPorcentaje(p.deLaPrimera);
           return (
             <div
               key={p.id}
@@ -115,7 +115,7 @@ export function Embudo({ titulo, pasos }: { titulo: string; pasos: PasoEmbudo[] 
                   <Ayuda label={p.nombre} hint={p.ayuda} />
                 </span>
                 <span className="text-headline-medium text-text-primary tabular-nums">
-                  {formatoEntero(p.valor)}
+                  {p.valor === null ? <span className="text-text-tertiary">{SIN_MEDIR}</span> : formatoEntero(p.valor)}
                   {!esUltimo && <span className="sr-only"> ({porcentaje})</span>}
                 </span>
               </div>

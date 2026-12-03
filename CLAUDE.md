@@ -26,7 +26,7 @@ Estructura esperada del repositorio:
 
 ## Qué es la aplicación
 
-Un dashboard web que reúne en un solo lugar el desempeño de NUTEC en Google, a partir de tres fuentes: Google Search Console (cómo aparece NUTEC en los resultados de búsqueda), Google Analytics 4 (qué pasa cuando la gente llega al sitio) y SEMrush (en qué posición aparece NUTEC para 65 búsquedas elegidas por la estrategia de SEO).
+Un dashboard web que reúne en un solo lugar el desempeño de NUTEC en Google, a partir de tres fuentes: Google Search Console (cómo aparece NUTEC en los resultados de búsqueda), Google Analytics 4 (qué pasa cuando la gente llega al sitio) y SEMrush (en qué posición aparece NUTEC para las búsquedas elegidas por la estrategia de SEO: 276 en 26 clusters a diciembre de 2026, según `dim_keyword` y `dim_cluster`).
 
 La usan personas no técnicas, del lado de la agencia Julius y del lado del cliente. La persona que más la va a consultar también tiene acceso directo a Search Console y a Google Analytics, y va a comparar.
 
@@ -129,13 +129,15 @@ Cada una de estas reglas evita un error concreto: una cifra que parece correcta 
 
 **La posición nunca aparece sola.** Siempre va acompañada de cuántas búsquedas del grupo están en el top 100. Un cluster en posición 6.4 con 5 de 29 búsquedas en el top 100 está peor que uno en 13.0 con 16 de 21. Sin el conteo, el primero parece mejor.
 
-**La cobertura de posición es la lista rastreada, no toda la demanda.** Son 65 búsquedas elegidas por la estrategia. La interfaz dice "búsquedas rastreadas" y nunca sugiere que representa todo lo que la gente busca en Google.
+**La cobertura de posición es la lista rastreada, no toda la demanda.** Son las búsquedas elegidas por la estrategia (276 a diciembre de 2026; la lista vigente es `dim_keyword`). La interfaz dice "búsquedas rastreadas" y nunca sugiere que representa todo lo que la gente busca en Google.
 
 **Los cambios entre periodos se calculan sobre elementos presentes en ambos periodos**, y la interfaz indica cuántos fueron. Si una búsqueda que no aparecía entra en la posición 80, incluirla haría que el periodo pareciera peor aunque se ganó visibilidad.
 
 **Usuarios de GA4 no se muestra** (decisión del 6 de noviembre de 2026). Las sesiones y las conversiones se pueden sumar entre días; los usuarios no, porque una persona que visitó tres días distintos es un solo usuario en el periodo, y el conector entrega informes por día. **Nunca muestres una suma de usuarios diarios con la etiqueta "usuarios".**
 
 **GA4 se mide por página de entrada.** En toda tabla de páginas, las sesiones y conversiones de GA4 se asignan a la página por la que entró la visita. Así cada sesión cuenta una vez y las páginas suman al total.
+
+**Las sesiones nunca se suman entre páginas; los totales del sitio salen de `fact_ga4_sitio_dia`.** Las tarjetas, las gráficas y el embudo del Resumen leen esa tabla (`ga4SitioPorDia`), y `fact_ga4_pagina_dia` queda solo para la tabla de páginas. Verificado el 3 de diciembre de 2026: hoy `fact_ga4_pagina_dia` se construye con `pagePath` (cualquier página vista) y no con la página de entrada, así que una visita de tres páginas cuenta tres veces: del 5 de nov al 2 de dic suma 1,426 sesiones orgánicas contra 1,073 del sitio (GA4). Mientras esa vista no use la página de entrada, la tabla de páginas **no suma al total**.
 
 **La tasa de conversión es de sesiones, no de eventos.** Es el porcentaje de sesiones con al menos una conversión. No es conversiones entre sesiones: una sesión puede completar varias conversiones, y esa división podría pasar de 100%.
 
@@ -145,9 +147,9 @@ Cada una de estas reglas evita un error concreto: una cifra que parece correcta 
 
 **Las búsquedas ocultas por privacidad se muestran.** Search Console oculta las búsquedas que hicieron muy pocas personas, así que la suma por búsqueda nunca llega al total del sitio. Muestra la diferencia como un renglón explícito: "No desglosado por privacidad".
 
-**"Sin medir" no es cero.** Cuando un dato no se midió en el periodo elegido, la interfaz muestra **s/m** en gris, nunca `0`. El caso más frecuente es la citación en IA: si `aio_verificado` es falso, no se sabe si hubo cita, y un cero afirmaría que no la hubo. Un cero solo aparece cuando el dato se midió y su valor es cero.
+**"Sin medir" no es cero.** Cuando un dato no se midió en el periodo elegido, la interfaz muestra **s/m** en gris, nunca `0`. El caso más frecuente es la citación en IA: si `aio_verificado` es falso, no se sabe si hubo cita, y un cero afirmaría que no la hubo. También aplica a GA4: si `segundos_interaccion` o `sesiones_con_conversion` llegan NULL desde BigQuery, el tiempo promedio por sesión y la tasa de conversión son **s/m**, nunca "0 s" ni "0.0%" (`lib/metricas.ts` conserva el NULL al sumar). Un cero solo aparece cuando el dato se midió y su valor es cero.
 
-**Antes de agregar un indicador, pregúntate qué significa su denominador.** Un indicador como "92 de 680 días verificados" puede ser aritméticamente correcto e inútil: si el 680 mezcla búsquedas que nunca fueron citadas con periodos de distinto largo, el cociente no describe nada. Un indicador que no se puede leer en voz alta sin explicarlo está mal construido. La versión útil de ese mismo dato es "11 de 65 búsquedas citadas en IA".
+**Antes de agregar un indicador, pregúntate qué significa su denominador.** Un indicador como "92 de 680 días verificados" puede ser aritméticamente correcto e inútil: si el 680 mezcla búsquedas que nunca fueron citadas con periodos de distinto largo, el cociente no describe nada. Un indicador que no se puede leer en voz alta sin explicarlo está mal construido. La versión útil de ese mismo dato es "11 de 276 búsquedas citadas en IA".
 
 ---
 
@@ -157,7 +159,7 @@ Cada una de estas reglas evita un error concreto: una cifra que parece correcta 
 |---|---|
 | Search Console | 1 de enero de 2026 |
 | Google Analytics 4 | 1 de enero de 2026 |
-| SEMrush | 4 de agosto de 2026 |
+| SEMrush | 4 de agosto de 2026 (documentado). **El primer día real es el de los datos:** a diciembre de 2026 `fact_rank_daily` solo trae desde el 3 de diciembre, y la aplicación lo lee con `primerDia` (`lib/datos/bigquery.ts`) para el aviso "La posición se mide desde…" |
 
 Cuando el rango elegido incluye días anteriores al primer dato de una fuente, las métricas de esa fuente **no existen** en ese tramo. No se muestran como cero, no se dibujan como línea plana y no se incluyen en promedios ni medianas. La interfaz lo declara, por ejemplo: "La posición se mide desde el 4 de agosto de 2026".
 
@@ -193,7 +195,11 @@ Las reglas de estado y de alertas están en el Anexo B de `01_Analitica_Modelo_D
 
 ## Lo que existe hoy
 
-**Construido (16 de noviembre de 2026):** Resumen orgánico, Estrategia por cluster con el panel de cada búsqueda, Guía de lectura y control de acceso con Clerk (sin probar con llaves), todo sobre datos de ejemplo (`NUTEC_DATA_SOURCE=ejemplo`). **Pendiente:** las vistas Cluster, Página (hoy un marcador en `/pagina`) y Descubrimiento.
+**Construido (16 de noviembre de 2026):** Resumen orgánico, Estrategia por cluster con el panel de cada búsqueda, Guía de lectura y control de acceso con Clerk (sin probar con llaves), todo sobre datos de ejemplo (`NUTEC_DATA_SOURCE=ejemplo`).
+
+**Conectado a BigQuery (3 de diciembre de 2026):** con `NUTEC_DATA_SOURCE=bigquery` las dos vistas cargan con datos reales de `nutec_marts` (verificado en local). Limitaciones de los datos de ese día: `fact_rank_daily` solo trae el 3 de diciembre (sin histórico de posiciones ni comparaciones), `segundos_interaccion` y `sesiones_con_conversion` de GA4 llegan NULL (se muestran como s/m), y la citación en IA no se verifica todavía. Faltan `dim_pagina`, `fact_gsc_query_dia`, `fact_gsc_query_pagina_dia` y `fact_ga4_conversion_dia`, que necesitan las vistas Página, Keyword y Descubrimiento.
+
+**Pendiente:** las vistas Cluster, Página (hoy un marcador en `/pagina`) y Descubrimiento.
 
 **Antecedente:** un tablero en HTML con datos fijos que cubre solo SEMrush: tres clusters, 65 búsquedas, gráficos de evolución por búsqueda, filtros por rol y tooltips. Sirve como referencia de qué información resultó útil. **No se reutiliza su código.**
 
