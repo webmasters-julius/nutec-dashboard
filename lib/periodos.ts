@@ -78,15 +78,17 @@ function anteriorDelMismoLargo(actual: Ventana): Ventana {
  *
  * @param ultimoDia último día con datos de la fuente (null si la tabla está vacía)
  * @param hoy día de hoy; define cuál es el "mes actual" y el "mes anterior"
+ * @param primerDia primer día con datos de la fuente; anterior a él no hay dato
  */
 export function resolverPeriodo(
   seleccion: Seleccion,
   fuente: Fuente,
   ultimoDia: FechaISO | null,
   hoy: FechaISO,
+  /** Primer día con datos real de la fuente; por defecto, el documentado en PRIMER_DIA. */
+  primerDia: FechaISO = PRIMER_DIA[fuente],
 ): PeriodoFuente {
   if (!ultimoDia) return { estado: "sin-datos-aun" };
-  const primerDia = PRIMER_DIA[fuente];
 
   let actual: Ventana;
   let anterior: Ventana;

@@ -2,7 +2,7 @@ import "server-only";
 
 import { diasDelRango, type FechaISO } from "@/lib/fechas";
 import { formatoEntero, formatoRango } from "@/lib/formato";
-import { resolverPeriodo, type PeriodoFuente, type Seleccion, type Ventana } from "@/lib/periodos";
+import { PRIMER_DIA, resolverPeriodo, type PeriodoFuente, type Seleccion, type Ventana } from "@/lib/periodos";
 import {
   ORDEN_PRIORIDAD,
   ORDEN_ROL,
@@ -169,6 +169,8 @@ export type ModeloEstrategia = {
   };
   alertas: AlertaModelo[];
   clusters: ClusterModelo[];
+  /** Primer día con datos de posición (el real, no el documentado). */
+  primerDia: FechaISO;
   /** El periodo pedido empezaba antes del primer día con datos de posición. */
   recortadoAlPrimerDia: boolean;
 };
@@ -291,8 +293,17 @@ function porUnidad<P>(calcular: (u: Unidad) => P[]): SeriePorUnidad<P> {
 /** Arma todo lo que muestra la vista Estrategia por cluster para una selección de fechas. */
 export async function obtenerEstrategia(seleccion: Seleccion, hoy: FechaISO): Promise<ModeloEstrategia> {
   const repo = obtenerRepositorio(hoy);
-  const [datosHasta, clusters, keywords] = await Promise.all([repo.ultimoDia("semrush", hoy), repo.clusters(), repo.keywords()]);
-  const periodo: PeriodoFuente = resolverPeriodo(seleccion, "semrush", datosHasta, hoy);
+  const [datosHasta, primerDatos, clusters, keywords] = await Promise.all([
+    repo.ultimoDia("semrush", hoy),
+    repo.primerDia("semrush", hoy),
+    repo.clusters(),
+    repo.keywords(),
+  ]);
+  // El primer día real de posiciones puede ser posterior al documentado (histórico aún sin cargar).
+  const primerDia = primerDatos && primerDatos > PRIMER_DIA.semrush ? primerDatos : PRIMER_DIA.semrush;
+  const periodo: PeriodoFuente = resolverPeriodo(seleccion, "semrush", datosHasta, hoy, primerDia);
+  // Lo que se habría pedido sin el recorte por falta de datos: sirve para avisar que el periodo se acortó.
+  const sinRecorte = resolverPeriodo(seleccion, "semrush", datosHasta, hoy, "1900-01-01");
   const bloque: PeriodoBloque = { fuente: "semrush", datosHasta, periodo };
 
   const vacio: ModeloEstrategia = {
@@ -304,6 +315,7 @@ export async function obtenerEstrategia(seleccion: Seleccion, hoy: FechaISO): Pr
     ia: { indicadores: [], citadas: 0, verificadas: 0, sinMedir: 0, tendencia: porUnidad(() => []), busquedas: [] },
     alertas: [],
     clusters: [],
+    primerDia,
     recortadoAlPrimerDia: false,
   };
   if (periodo.estado !== "con-datos") return vacio;
@@ -501,6 +513,7 @@ export async function obtenerEstrategia(seleccion: Seleccion, hoy: FechaISO): Pr
     },
     alertas,
     clusters: clustersModelo,
-    recortadoAlPrimerDia: seleccion.tipo === "personalizado" && seleccion.desde < periodo.actual.desde,
+    primerDia,
+    recortadoAlPrimerDia: sinRecorte.estado === "con-datos" && sinRecorte.actual.desde < periodo.actual.desde,
   };
 }

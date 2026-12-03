@@ -26,7 +26,7 @@ Estructura esperada del repositorio:
 
 ## Qué es la aplicación
 
-Un dashboard web que reúne en un solo lugar el desempeño de NUTEC en Google, a partir de tres fuentes: Google Search Console (cómo aparece NUTEC en los resultados de búsqueda), Google Analytics 4 (qué pasa cuando la gente llega al sitio) y SEMrush (en qué posición aparece NUTEC para 65 búsquedas elegidas por la estrategia de SEO).
+Un dashboard web que reúne en un solo lugar el desempeño de NUTEC en Google, a partir de tres fuentes: Google Search Console (cómo aparece NUTEC en los resultados de búsqueda), Google Analytics 4 (qué pasa cuando la gente llega al sitio) y SEMrush (en qué posición aparece NUTEC para las búsquedas elegidas por la estrategia de SEO: 276 en 26 clusters a diciembre de 2026, según `dim_keyword` y `dim_cluster`).
 
 La usan personas no técnicas, del lado de la agencia Julius y del lado del cliente. La persona que más la va a consultar también tiene acceso directo a Search Console y a Google Analytics, y va a comparar.
 
@@ -129,7 +129,7 @@ Cada una de estas reglas evita un error concreto: una cifra que parece correcta 
 
 **La posición nunca aparece sola.** Siempre va acompañada de cuántas búsquedas del grupo están en el top 100. Un cluster en posición 6.4 con 5 de 29 búsquedas en el top 100 está peor que uno en 13.0 con 16 de 21. Sin el conteo, el primero parece mejor.
 
-**La cobertura de posición es la lista rastreada, no toda la demanda.** Son 65 búsquedas elegidas por la estrategia. La interfaz dice "búsquedas rastreadas" y nunca sugiere que representa todo lo que la gente busca en Google.
+**La cobertura de posición es la lista rastreada, no toda la demanda.** Son las búsquedas elegidas por la estrategia (276 a diciembre de 2026; la lista vigente es `dim_keyword`). La interfaz dice "búsquedas rastreadas" y nunca sugiere que representa todo lo que la gente busca en Google.
 
 **Los cambios entre periodos se calculan sobre elementos presentes en ambos periodos**, y la interfaz indica cuántos fueron. Si una búsqueda que no aparecía entra en la posición 80, incluirla haría que el periodo pareciera peor aunque se ganó visibilidad.
 
@@ -145,9 +145,9 @@ Cada una de estas reglas evita un error concreto: una cifra que parece correcta 
 
 **Las búsquedas ocultas por privacidad se muestran.** Search Console oculta las búsquedas que hicieron muy pocas personas, así que la suma por búsqueda nunca llega al total del sitio. Muestra la diferencia como un renglón explícito: "No desglosado por privacidad".
 
-**"Sin medir" no es cero.** Cuando un dato no se midió en el periodo elegido, la interfaz muestra **s/m** en gris, nunca `0`. El caso más frecuente es la citación en IA: si `aio_verificado` es falso, no se sabe si hubo cita, y un cero afirmaría que no la hubo. Un cero solo aparece cuando el dato se midió y su valor es cero.
+**"Sin medir" no es cero.** Cuando un dato no se midió en el periodo elegido, la interfaz muestra **s/m** en gris, nunca `0`. El caso más frecuente es la citación en IA: si `aio_verificado` es falso, no se sabe si hubo cita, y un cero afirmaría que no la hubo. También aplica a GA4: si `segundos_interaccion` o `sesiones_con_conversion` llegan NULL desde BigQuery, el tiempo promedio por sesión y la tasa de conversión son **s/m**, nunca "0 s" ni "0.0%" (`lib/metricas.ts` conserva el NULL al sumar). Un cero solo aparece cuando el dato se midió y su valor es cero.
 
-**Antes de agregar un indicador, pregúntate qué significa su denominador.** Un indicador como "92 de 680 días verificados" puede ser aritméticamente correcto e inútil: si el 680 mezcla búsquedas que nunca fueron citadas con periodos de distinto largo, el cociente no describe nada. Un indicador que no se puede leer en voz alta sin explicarlo está mal construido. La versión útil de ese mismo dato es "11 de 65 búsquedas citadas en IA".
+**Antes de agregar un indicador, pregúntate qué significa su denominador.** Un indicador como "92 de 680 días verificados" puede ser aritméticamente correcto e inútil: si el 680 mezcla búsquedas que nunca fueron citadas con periodos de distinto largo, el cociente no describe nada. Un indicador que no se puede leer en voz alta sin explicarlo está mal construido. La versión útil de ese mismo dato es "11 de 276 búsquedas citadas en IA".
 
 ---
 
@@ -157,7 +157,7 @@ Cada una de estas reglas evita un error concreto: una cifra que parece correcta 
 |---|---|
 | Search Console | 1 de enero de 2026 |
 | Google Analytics 4 | 1 de enero de 2026 |
-| SEMrush | 4 de agosto de 2026 |
+| SEMrush | 4 de agosto de 2026 (documentado). **El primer día real es el de los datos:** a diciembre de 2026 `fact_rank_daily` solo trae desde el 3 de diciembre, y la aplicación lo lee con `primerDia` (`lib/datos/bigquery.ts`) para el aviso "La posición se mide desde…" |
 
 Cuando el rango elegido incluye días anteriores al primer dato de una fuente, las métricas de esa fuente **no existen** en ese tramo. No se muestran como cero, no se dibujan como línea plana y no se incluyen en promedios ni medianas. La interfaz lo declara, por ejemplo: "La posición se mide desde el 4 de agosto de 2026".
 
@@ -193,7 +193,11 @@ Las reglas de estado y de alertas están en el Anexo B de `01_Analitica_Modelo_D
 
 ## Lo que existe hoy
 
-**Construido (16 de noviembre de 2026):** Resumen orgánico, Estrategia por cluster con el panel de cada búsqueda, Guía de lectura y control de acceso con Clerk (sin probar con llaves), todo sobre datos de ejemplo (`NUTEC_DATA_SOURCE=ejemplo`). **Pendiente:** las vistas Cluster, Página (hoy un marcador en `/pagina`) y Descubrimiento.
+**Construido (16 de noviembre de 2026):** Resumen orgánico, Estrategia por cluster con el panel de cada búsqueda, Guía de lectura y control de acceso con Clerk (sin probar con llaves), todo sobre datos de ejemplo (`NUTEC_DATA_SOURCE=ejemplo`).
+
+**Conectado a BigQuery (3 de diciembre de 2026):** con `NUTEC_DATA_SOURCE=bigquery` las dos vistas cargan con datos reales de `nutec_marts` (verificado en local). Limitaciones de los datos de ese día: `fact_rank_daily` solo trae el 3 de diciembre (sin histórico de posiciones ni comparaciones), `segundos_interaccion` y `sesiones_con_conversion` de GA4 llegan NULL (se muestran como s/m), y la citación en IA no se verifica todavía. Faltan `dim_pagina`, `fact_gsc_query_dia`, `fact_gsc_query_pagina_dia` y `fact_ga4_conversion_dia`, que necesitan las vistas Página, Keyword y Descubrimiento.
+
+**Pendiente:** las vistas Cluster, Página (hoy un marcador en `/pagina`) y Descubrimiento.
 
 **Antecedente:** un tablero en HTML con datos fijos que cubre solo SEMrush: tres clusters, 65 búsquedas, gráficos de evolución por búsqueda, filtros por rol y tooltips. Sirve como referencia de qué información resultó útil. **No se reutiliza su código.**
 

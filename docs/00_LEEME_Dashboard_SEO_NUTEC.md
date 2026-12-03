@@ -50,7 +50,7 @@ Cada fuente responde una pregunta distinta. Ninguna sustituye a las otras.
 
 **Google Analytics 4 (GA4)** responde *¿qué pasa cuando la gente llega al sitio?* Mide visitas (sesiones), personas (usuarios), si interactuaron con la página o se fueron de inmediato (engagement y rebote), y qué acciones completaron (eventos, como enviar un formulario).
 
-**SEMrush** responde *¿en qué lugar aparecemos para las búsquedas que más nos importan?* A diferencia de Search Console, no mide todas las búsquedas: revisa todos los días una lista fija de **65 búsquedas** elegidas por la estrategia de SEO y registra en qué posición aparece NUTEC en Google para cada una. También registra si Google citó a NUTEC dentro de su respuesta generada con inteligencia artificial.
+**SEMrush** responde *¿en qué lugar aparecemos para las búsquedas que más nos importan?* A diferencia de Search Console, no mide todas las búsquedas: revisa todos los días una lista fija de **276 búsquedas** (a diciembre de 2026) elegidas por la estrategia de SEO y registra en qué posición aparece NUTEC en Google para cada una. También registra si Google citó a NUTEC dentro de su respuesta generada con inteligencia artificial.
 
 **Desde cuándo hay datos de cada fuente:**
 
@@ -70,7 +70,7 @@ El dashboard está organizado en cuatro niveles. Cada uno permite bajar al sigui
 
 **Sitio.** La vista completa de nutec.com: cuánta búsqueda atrae, cuántas visitas genera, cómo están las posiciones en conjunto.
 
-**Cluster.** Un cluster es un grupo de búsquedas relacionadas que comparten una misma intención y que la estrategia de SEO asigna a una página específica del sitio. Por ejemplo, el cluster "Categoría Blankets" agrupa 21 búsquedas sobre mantas de aislamiento de alta temperatura, y su página destino es la categoría de mantas del sitio. Hoy existen tres clusters: **HOME**, **Categoría Blankets** y **MaxWool 2300**. El cluster es la pieza que permite unir las tres fuentes, porque conecta búsquedas (SEMrush) con páginas (Search Console y GA4).
+**Cluster.** Un cluster es un grupo de búsquedas relacionadas que comparten una misma intención y que la estrategia de SEO asigna a una página específica del sitio. Por ejemplo, el cluster "Categoría Blankets" agrupa 21 búsquedas sobre mantas de aislamiento de alta temperatura, y su página destino es la categoría de mantas del sitio. A diciembre de 2026 existen **26 clusters** en `dim_cluster`: **HOME** y los de las familias Blankets, Modules, Papers y Coatings & Mixes (una categoría y uno por producto en cada familia). La lista vigente es la de BigQuery, no la de este documento. El cluster es la pieza que permite unir las tres fuentes, porque conecta búsquedas (SEMrush) con páginas (Search Console y GA4).
 
 **Página.** Una URL concreta del sitio, con sus impresiones, clics, visitas y las búsquedas rastreadas que la hacen aparecer en Google.
 
@@ -155,7 +155,7 @@ Estas decisiones ya se discutieron y tienen una razón concreta. No se reabren s
 
 **Usuarios de GA4 no se muestra.** Los usuarios no se pueden sumar entre días y el conector entrega informes diarios, así que la cifra de un rango no coincidiría con GA4 (decisión del 6 de noviembre de 2026).
 
-**Hay dos posiciones, siempre separadas y rotuladas con su fuente.** Arriba, en el resumen, va la "Posición promedio · Search Console", que es la que el cliente ve en su herramienta. En el desglose por clusters va la "Posición rastreada · SEMrush", que sigue las 65 búsquedas elegidas. Miden cosas distintas y casi nunca coinciden, así que nunca se ponen juntas ni se comparan.
+**Hay dos posiciones, siempre separadas y rotuladas con su fuente.** Arriba, en el resumen, va la "Posición promedio · Search Console", que es la que el cliente ve en su herramienta. En el desglose por clusters va la "Posición rastreada · SEMrush", que sigue las búsquedas elegidas (276 a diciembre de 2026). Miden cosas distintas y casi nunca coinciden, así que nunca se ponen juntas ni se comparan.
 
 **La posición de una búsqueda se resume con la mediana, no con el promedio.** Un solo día atípico distorsiona el promedio; la mediana describe mejor dónde está realmente.
 
@@ -215,7 +215,7 @@ Las dos primeras decisiones de esta lista tienen una propuesta concreta en `03_E
 
 **n8n.** Herramienta de automatización que consulta la API de SEMrush de forma programada y escribe los resultados en BigQuery.
 
-**Posición.** El lugar en que aparece NUTEC en los resultados de Google para una búsqueda. La posición 1 es el primer resultado. En este proyecto hay dos: la **posición promedio** de Search Console, sobre todas las búsquedas reales, y la **posición rastreada** de SEMrush, sobre 65 búsquedas elegidas.
+**Posición.** El lugar en que aparece NUTEC en los resultados de Google para una búsqueda. La posición 1 es el primer resultado. En este proyecto hay dos: la **posición promedio** de Search Console, sobre todas las búsquedas reales, y la **posición rastreada** de SEMrush, sobre las búsquedas elegidas (276 a diciembre de 2026).
 
 **Rebote (tasa de).** En GA4, el porcentaje de visitas sin engagement. Es lo opuesto a la tasa de engagement. **No es el mismo concepto** que la tasa de rebote de la versión anterior de Google Analytics, y conviene aclararlo si el cliente compara contra reportes antiguos.
 

@@ -1,6 +1,6 @@
 import { sumarDias, type FechaISO } from "@/lib/fechas";
 import { SUMAS_GA4_VACIAS, SUMAS_GSC_VACIAS, sumarGa4, sumarGsc, type SumasGa4, type SumasGsc } from "@/lib/metricas";
-import type { Fuente, Ventana } from "@/lib/periodos";
+import { PRIMER_DIA, type Fuente, type Ventana } from "@/lib/periodos";
 import type { RepositorioMarts } from "@/lib/datos/repositorio";
 import type { FactGa4PaginaDia, FactGscSitioDia } from "@/lib/datos/tipos";
 import { generarMarts, type MartsDeEjemplo } from "@/lib/datos/ejemplo/generador";
@@ -60,6 +60,14 @@ export function crearRepositorioEjemplo(hoy: FechaISO): RepositorioMarts {
       let ultimo: FechaISO | null = null;
       for (const f of filas) if (f.fecha >= desde && f.fecha <= diaHoy && (!ultimo || f.fecha > ultimo)) ultimo = f.fecha;
       return ultimo;
+    },
+
+    async primerDia(fuente: Fuente, diaHoy: FechaISO) {
+      const filas: { fecha: FechaISO }[] =
+        fuente === "gsc" ? m().fact_gsc_sitio_dia : fuente === "ga4" ? m().fact_ga4_pagina_dia : m().fact_rank_daily;
+      let primero: FechaISO | null = null;
+      for (const f of filas) if (f.fecha >= PRIMER_DIA[fuente] && f.fecha <= diaHoy && (!primero || f.fecha < primero)) primero = f.fecha;
+      return primero;
     },
 
     async gscSitioPorDia(v) {

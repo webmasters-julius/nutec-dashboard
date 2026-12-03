@@ -224,7 +224,7 @@ Los textos "Tabla · Clics", "Tabla · CTR" y "Guion en una celda" se movieron a
 
 **Pregunta que responde:** ¿cómo va la visibilidad de NUTEC en el buscador orgánico y en la inteligencia artificial de Google, y qué búsquedas hay que revisar?
 
-Vive en `/clusters`. Es una sola pantalla y **solo usa SEMrush**: las búsquedas rastreadas (hoy 65), agrupadas en clusters. Usa el mismo selector de fechas global (sección 3), con las ventanas de SEMrush: la posición se mide desde el 4 de agosto de 2026, y un periodo que empiece antes se recorta y lo avisa ("La posición se mide desde el 4 de agosto de 2026").
+Vive en `/clusters`. Es una sola pantalla y **solo usa SEMrush**: las búsquedas rastreadas (276 a diciembre de 2026), agrupadas en clusters. Usa el mismo selector de fechas global (sección 3), con las ventanas de SEMrush: la posición se mide desde el primer día con datos de `fact_rank_daily` (documentado: 4 de agosto de 2026; a diciembre de 2026 los datos empiezan el 3 de diciembre), y un periodo que empiece antes se recorta y lo avisa con la fecha real ("La posición se mide desde el 3 de diciembre de 2026"). El aviso aparece también con los atajos (por ejemplo "Últimos 28 días") cuando el periodo se acorta por falta de datos.
 
 De arriba hacia abajo (decisiones del 9 de noviembre de 2026, a partir del monitor de posiciones en HTML):
 
@@ -282,7 +282,7 @@ Las tarjetas cuentan búsquedas citadas **al menos un día** del periodo; la ten
 
 ### 5.3 Clusters y búsquedas
 
-Los clusters van en tarjetas desplegables, en el orden de `dim_cluster.numero`. Los que comparten **familia** (hoy "Blankets": Categoría Blankets y MaxWool 2300) van agrupados bajo el nombre de la familia. Su encabezado dice cuántos clusters y cuántas búsquedas rastreadas reúne ("Familia de 2 clusters · 50 búsquedas rastreadas en total") y, a la derecha, dos totales con su nombre arriba: "En top 100 · 26 de 50" y "En top 10 · 12 de 50", que son la suma de sus clusters. No tiene posición propia. (Aclarado el 16 de noviembre de 2026: antes decía "12 en top 10 · 26 de 50 en top 100" en un solo renglón y no se entendía qué era cada número.) Un filtro por rol (Todas, Primaria, Secundarias, Variantes) aplica a toda la lista.
+Los clusters van en tarjetas desplegables, en el orden de `dim_cluster.numero`. Los que comparten **familia** (a diciembre de 2026: Blankets, Modules, Papers y Coatings & Mixes; HOME no tiene) van agrupados bajo el nombre de la familia. Su encabezado dice cuántos clusters y cuántas búsquedas rastreadas reúne ("Familia de 2 clusters · 50 búsquedas rastreadas en total") y, a la derecha, dos totales con su nombre arriba: "En top 100 · 26 de 50" y "En top 10 · 12 de 50", que son la suma de sus clusters. No tiene posición propia. (Aclarado el 16 de noviembre de 2026: antes decía "12 en top 10 · 26 de 50 en top 100" en un solo renglón y no se entendía qué era cada número.) Un filtro por rol (Todas, Primaria, Secundarias, Variantes) aplica a toda la lista.
 
 **Encabezado de cluster (recompuesto el 16 de noviembre de 2026).** La versión anterior juntaba en un solo renglón "6.8 · 6 de 15 en top 100 · Posición rastreada · ▼ 1.7 lugares sobre 6 búsquedas" y no se entendía qué número era qué. Ahora tiene tres partes:
 
@@ -526,7 +526,7 @@ El tablero muestra dos posiciones distintas. Las dos son correctas y casi nunca 
 
 | | Posición promedio · Search Console | Posición rastreada · SEMrush |
 |---|---|---|
-| Qué mide | el promedio en todas las búsquedas reales en que apareció NUTEC | la posición de 65 búsquedas elegidas, revisadas una vez al día |
+| Qué mide | el promedio en todas las búsquedas reales en que apareció NUTEC | la posición de las búsquedas elegidas (276 a diciembre de 2026), revisadas una vez al día |
 | Cómo se resume | promedio ponderado por impresiones | mediana de los días del periodo |
 | Dónde aparece | resumen orgánico, vista Página, vista Keyword, Descubrimiento | estrategia por cluster, vista Cluster, vista Keyword |
 

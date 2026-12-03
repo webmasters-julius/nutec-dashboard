@@ -21,6 +21,13 @@ export interface RepositorioMarts {
   /** Último día con datos de la fuente, buscado en los últimos días (con filtro de fecha). */
   ultimoDia(fuente: Fuente, hoy: FechaISO): Promise<FechaISO | null>;
 
+  /**
+   * Primer día con datos de la fuente, buscado desde su primer día documentado
+   * (PRIMER_DIA). Permite que el aviso "se mide desde…" diga lo que hay de
+   * verdad, por ejemplo mientras no se haya cargado el histórico de posiciones.
+   */
+  primerDia(fuente: Fuente, hoy: FechaISO): Promise<FechaISO | null>;
+
   /** fact_gsc_sitio_dia sumada por día (todos los países y dispositivos). */
   gscSitioPorDia(v: Ventana): Promise<FilaGscDia[]>;
   /** fact_gsc_pagina_dia sumada por página. */
@@ -31,7 +38,7 @@ export interface RepositorioMarts {
   /** fact_ga4_pagina_dia de un canal, sumada por página de entrada. */
   ga4PorPagina(v: Ventana, canal: string): Promise<FilaGa4Pagina[]>;
 
-  /** dim_cluster completa (tres filas; tabla de dimensión, sin partición). */
+  /** dim_cluster completa (26 filas a diciembre de 2026; tabla de dimensión, sin partición). */
   clusters(): Promise<DimCluster[]>;
   /** dim_keyword completa (las búsquedas rastreadas). */
   keywords(): Promise<DimKeyword[]>;

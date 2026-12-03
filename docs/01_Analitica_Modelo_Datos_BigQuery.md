@@ -116,7 +116,7 @@ Conviene mantener pocas dimensiones por informe. Cuando un informe combina demas
 
 ### 2.3 SEMrush — API de Position Tracking vía n8n (por construir)
 
-SEMrush revisa todos los días en qué posición aparece NUTEC en Google para 65 búsquedas, en tres clusters, desde Estados Unidos y en escritorio. No tiene exportación directa a BigQuery, así que se consulta su API desde n8n. Campaña: `29227350_4592163`. Primer día con datos: 4 de agosto de 2026.
+SEMrush revisa todos los días en qué posición aparece NUTEC en Google para las búsquedas elegidas (276 en 26 clusters a diciembre de 2026), desde Estados Unidos y en escritorio. No tiene exportación directa a BigQuery, así que se consulta su API desde n8n. Campaña: `29227350_4592163`. Primer día con datos: 4 de agosto de 2026.
 
 **La referencia completa de este flujo está en `02_Integracion_SEMrush_n8n.md`**: el endpoint, cómo leer la respuesta, cómo convertirla en filas, el costo y las comprobaciones. Aquí solo se resumen las cuatro reglas que afectan al modelo de datos:
 
@@ -171,7 +171,7 @@ Esta sección describe las tablas que consulta la aplicación. Todas las tablas 
 | Columna | Descripción |
 |---|---|
 | `cluster_id` | identificador; se conserva el mismo que tenía en Supabase |
-| `numero` | orden de presentación (1 HOME, 2 Categoría Blankets, 3 MaxWool 2300) |
+| `numero` | orden de presentación (1 HOME, 2 Categoría Blankets, 3 MaxWool 2300, y así hasta 26 a diciembre de 2026) |
 | `nombre` | nombre visible |
 | `familia` | familia de producto que agrupa varios clusters (por ejemplo "Blankets"), **o vacío**; el dashboard agrupa bajo ese nombre los clusters que la comparten (añadida el 9 de noviembre de 2026; existía en Supabase) |
 | `etiqueta_semrush` | etiqueta de cluster en SEMrush |
@@ -260,6 +260,8 @@ La columna de posición se llama `posicion_gsc`, no `posicion`, para que nadie l
 
 **`fact_ga4_usuarios_periodo` se eliminó del modelo el 16 de noviembre de 2026**: el dashboard no muestra usuarios (ver sección 2.2) y la aplicación no consulta esa tabla.
 
+**Columnas sin medir (verificado el 3 de diciembre de 2026):** en la vista `fact_ga4_pagina_dia`, `sesiones_con_conversion` y `segundos_interaccion` llegan en NULL para todos los canales. La aplicación las trata como "sin medir" (s/m) y no como cero; en cuanto analítica las llene, las cifras aparecen solas. Se pidió incluirlas en el informe del conector de Fivetran.
+
 Los eventos van en formato largo —un renglón por evento— y no como columnas. Así, cuando NUTEC configure un evento nuevo, aparece solo, sin cambiar la estructura de la tabla.
 
 **Solo se guardan cantidades que se pueden sumar, nunca porcentajes.** La tasa de engagement de un mes no es el promedio de las tasas diarias; se calcula a partir de las sesiones y las sesiones con engagement del mes. Por eso la tabla guarda esas dos cantidades y no la tasa.
@@ -326,11 +328,11 @@ El tablero muestra dos posiciones distintas, y las dos son correctas:
 
 **Posición promedio · Search Console** (`posicion_gsc`): el promedio, ponderado por impresiones, de la posición en que apareció NUTEC en todas las búsquedas reales. Aparece en el resumen orgánico, en la vista Página, en la vista Keyword y en Descubrimiento. Tiene una trampa que su texto de ayuda debe explicar: empeora cuando NUTEC empieza a aparecer en búsquedas nuevas en lugares bajos, aunque eso sea una ganancia de visibilidad.
 
-**Posición rastreada · SEMrush**: para cada una de las 65 búsquedas elegidas, revisadas una vez al día desde una sola ubicación, la mediana de su posición en los días del periodo en que apareció. Aparece en la estrategia por cluster, en la vista Cluster y en la vista Keyword.
+**Posición rastreada · SEMrush**: para cada una de las búsquedas elegidas (276 a diciembre de 2026), revisadas una vez al día desde una sola ubicación, la mediana de su posición en los días del periodo en que apareció. Aparece en la estrategia por cluster, en la vista Cluster y en la vista Keyword.
 
 Casi nunca coinciden, porque miden cosas distintas. Por eso **siempre se rotulan con su fuente, nunca aparecen en la misma gráfica y nunca se comparan entre sí**. Las reglas completas de convivencia están en `03_Especificacion_Vistas.md`.
 
-La cobertura de la posición rastreada es la lista de búsquedas elegidas, no toda la demanda. Hoy son 65. La interfaz dice "búsquedas rastreadas".
+La cobertura de la posición rastreada es la lista de búsquedas elegidas, no toda la demanda. A diciembre de 2026 son 276. La interfaz dice "búsquedas rastreadas".
 
 ---
 
