@@ -137,6 +137,8 @@ Cada una de estas reglas evita un error concreto: una cifra que parece correcta 
 
 **GA4 se mide por página de entrada.** En toda tabla de páginas, las sesiones y conversiones de GA4 se asignan a la página por la que entró la visita. Así cada sesión cuenta una vez y las páginas suman al total.
 
+**Las sesiones nunca se suman entre páginas; los totales del sitio salen de `fact_ga4_sitio_dia`.** Las tarjetas, las gráficas y el embudo del Resumen leen esa tabla (`ga4SitioPorDia`), y `fact_ga4_pagina_dia` queda solo para la tabla de páginas. Verificado el 3 de diciembre de 2026: hoy `fact_ga4_pagina_dia` se construye con `pagePath` (cualquier página vista) y no con la página de entrada, así que una visita de tres páginas cuenta tres veces: del 5 de nov al 2 de dic suma 1,426 sesiones orgánicas contra 1,073 del sitio (GA4). Mientras esa vista no use la página de entrada, la tabla de páginas **no suma al total**.
+
 **La tasa de conversión es de sesiones, no de eventos.** Es el porcentaje de sesiones con al menos una conversión. No es conversiones entre sesiones: una sesión puede completar varias conversiones, y esa división podría pasar de 100%.
 
 **Los cambios se expresan según el tipo de cifra.** Conteos en porcentaje relativo (▲ 12.4%), tasas en puntos porcentuales (▲ 0.4 pp) y posiciones en lugares (▲ 2.1 lugares). En las posiciones, un número más bajo es mejor: el color y la flecha indican si la situación mejoró, no si el número subió.

@@ -167,15 +167,25 @@ async function gscPorPagina(v: Ventana): Promise<FilaGscPagina[]> {
   return filas.map((f) => ({ path: f.path, url_completa: f.url_completa, ...sumasGsc(f) }));
 }
 
-async function ga4PorDia(v: Ventana, canal: string): Promise<FilaGa4Dia[]> {
+async function ga4SitioPorDia(v: Ventana, canal: string): Promise<FilaGa4Dia[]> {
   "use cache";
   cacheLife("hours");
-  const filas = await consultar<CrudaGa4 & { fecha: unknown }>({
-    query: `SELECT fecha, ${SUMAS_GA4} FROM ${tabla("fact_ga4_pagina_dia")}
+  const filas = await consultar<{ fecha: unknown; sesiones: unknown; sesiones_con_engagement: unknown; conversiones: unknown }>({
+    query: `SELECT fecha, SUM(sesiones) AS sesiones, SUM(sesiones_con_engagement) AS sesiones_con_engagement,
+                   SUM(conversiones) AS conversiones
+            FROM ${tabla("fact_ga4_sitio_dia")}
             WHERE fecha BETWEEN @desde AND @hasta AND canal = @canal GROUP BY fecha ORDER BY fecha`,
     params: { desde: fechaParam(v.desde), hasta: fechaParam(v.hasta), canal },
   });
-  return filas.map((f) => ({ fecha: aFecha(f.fecha), ...sumasGa4(f) }));
+  return filas.map((f) => ({
+    fecha: aFecha(f.fecha),
+    sesiones: n(f.sesiones),
+    sesionesConEngagement: n(f.sesiones_con_engagement),
+    conversiones: n(f.conversiones),
+    // La tabla del sitio no las trae: sin medir, no cero.
+    sesionesConConversion: null,
+    segundosInteraccion: null,
+  }));
 }
 
 async function ga4PorPagina(v: Ventana, canal: string): Promise<FilaGa4Pagina[]> {
@@ -238,7 +248,7 @@ export const repositorioBigQuery: RepositorioMarts = {
   primerDia,
   gscSitioPorDia,
   gscPorPagina,
-  ga4PorDia,
+  ga4SitioPorDia,
   ga4PorPagina,
   clusters,
   keywords,

@@ -154,7 +154,7 @@ Las dos funcionan igual, con líneas guía horizontales punteadas (en Search Con
 
 En pantalla va debajo del embudo orgánico (4.5), como dice la sección 2; la numeración de estas dos secciones no sigue el orden de la pantalla.
 
-Tabla con las páginas por las que entra el tráfico orgánico, **solo con datos de GA4**. **Se mide por página de entrada**: la primera página de cada visita. Así cada sesión cuenta una sola vez y la tabla suma al total de sesiones orgánicas.
+Tabla con las páginas por las que entra el tráfico orgánico, **solo con datos de GA4**. **Se mide por página de entrada**: la primera página de cada visita. Así cada sesión cuenta una sola vez y la tabla suma al total de sesiones orgánicas. **Salvedad (3 de diciembre de 2026):** los totales del sitio (tarjetas, gráficas, embudo) salen de `fact_ga4_sitio_dia`, nunca de sumar esta tabla; y mientras `fact_ga4_pagina_dia` se construya con `pagePath` y no con la página de entrada, la tabla suma más que el total del sitio (1,426 contra 1,073 del 5 de nov al 2 de dic), así que sus textos de ayuda ("entraron por esta página") no son del todo exactos.
 
 | Columna | Fuente | Nota |
 |---|---|---|

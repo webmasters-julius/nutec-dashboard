@@ -274,8 +274,8 @@ async function bloqueGa4(seleccion: Seleccion, hoy: FechaISO): Promise<ModeloRes
     return { fuente: "ga4", datosHasta, periodo, indicadores: [], granularidad: "dia", serie: [], diario: [], rangosAtajos: rangosAtajos(datosHasta, hoy), embudo: null };
   }
   const [dias, diasAnt] = await Promise.all([
-    repo.ga4PorDia(periodo.actual, CANAL_ORGANICO),
-    periodo.anterior ? repo.ga4PorDia(periodo.anterior, CANAL_ORGANICO) : Promise.resolve([] as FilaGa4Dia[]),
+    repo.ga4SitioPorDia(periodo.actual, CANAL_ORGANICO),
+    periodo.anterior ? repo.ga4SitioPorDia(periodo.anterior, CANAL_ORGANICO) : Promise.resolve([] as FilaGa4Dia[]),
   ]);
   const act = total<SumasGa4>(dias, sumarGa4, SUMAS_GA4_VACIAS);
   const ant = total<SumasGa4>(diasAnt, sumarGa4, SUMAS_GA4_VACIAS);

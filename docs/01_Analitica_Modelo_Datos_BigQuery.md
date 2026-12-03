@@ -252,6 +252,7 @@ La columna de posición se llama `posicion_gsc`, no `posicion`, para que nadie l
 | Tabla | Columnas |
 |---|---|
 | `fact_ga4_pagina_dia` | `fecha`, `path` (página de entrada), `canal`, `sesiones`, `sesiones_con_engagement`, `conversiones`, `sesiones_con_conversion`, `segundos_interaccion` |
+| `fact_ga4_sitio_dia` | `fecha`, `canal`, `sesiones`, `sesiones_con_engagement`, `conversiones` (**totales del sitio**; no trae `sesiones_con_conversion` ni `segundos_interaccion`). Es la fuente de las tarjetas, gráficas y embudo del Resumen: las sesiones no se suman entre páginas |
 | `fact_ga4_conversion_dia` | `fecha`, `path` (página de entrada), `canal`, `nombre_evento`, `conversiones` |
 
 **`segundos_interaccion`** (añadida el 6 de noviembre de 2026 para la tabla de rendimiento por página): `userEngagementDuration` del mismo informe de tráfico por página de entrada. Hay que incluirla en el informe del conector de Fivetran y en la tabla.

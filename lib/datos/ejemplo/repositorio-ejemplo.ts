@@ -84,7 +84,8 @@ export function crearRepositorioEjemplo(hoy: FechaISO): RepositorioMarts {
       }));
     },
 
-    async ga4PorDia(v, canal) {
+    // Los datos de ejemplo miden por página de entrada: la suma de las páginas es el total del sitio.
+    async ga4SitioPorDia(v, canal) {
       const filas = m().fact_ga4_pagina_dia.filter((f) => enVentana(f, v) && f.canal === canal);
       return agrupar(filas, (f) => f.fecha, ga4, sumarGa4, SUMAS_GA4_VACIAS).map((g) => ({ fecha: g.primera.fecha, ...g.s }));
     },

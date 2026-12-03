@@ -60,7 +60,7 @@ GA4 ────────────┴─ Fivetran┘
 | `nutec_staging` | datos filtrados, columnas consistentes, URLs normalizadas | analítica | marts |
 | `nutec_marts` | tablas listas para el dashboard | analítica (+ n8n escribe `fact_rank_daily` y `dim_keyword`) | **solo la aplicación** |
 
-**Estado real de `nutec_marts` (3 de diciembre de 2026):** existen `dim_cluster` (26 filas), `dim_keyword` (276), `fact_rank_daily`, y las vistas `fact_gsc_sitio_dia`, `fact_gsc_pagina_dia` y `fact_ga4_pagina_dia`. **No existen aún** `dim_pagina`, `fact_gsc_query_dia`, `fact_gsc_query_pagina_dia` ni `fact_ga4_conversion_dia`. Las tablas de Search Console no traen `pais` ni `dispositivo`.
+**Estado real de `nutec_marts` (3 de diciembre de 2026):** existen `dim_cluster` (26 filas), `dim_keyword` (276), `fact_rank_daily`, y las vistas `fact_gsc_sitio_dia`, `fact_gsc_pagina_dia` y `fact_ga4_pagina_dia`. **Agregada el 3 de diciembre de 2026:** `fact_ga4_sitio_dia`. **No existen aún** `dim_pagina`, `fact_gsc_query_dia`, `fact_gsc_query_pagina_dia` ni `fact_ga4_conversion_dia`. Las tablas de Search Console no traen `pais` ni `dispositivo`.
 
 Reglas: la aplicación **nunca** consulta staging, raw ni Fivetran. Todas las tablas de hechos están particionadas por `fecha` y **toda consulta filtra por fecha**. Las fuentes se unen por `path` (ruta normalizada), nunca por URL completa. Costo acotado con `BQ_MAX_BYTES_BILLED` (2 GB por defecto).
 
@@ -86,6 +86,7 @@ Reglas: la aplicación **nunca** consulta staging, raw ni Fivetran. Todas las ta
 | `fact_gsc_query_dia` | Search Console | las de sitio + `query` |
 | `fact_gsc_query_pagina_dia` | Search Console | las de sitio + `query`, `path`, `url_completa` |
 | `fact_ga4_pagina_dia` | GA4 | `fecha`, `path` (página de entrada), `canal`, `sesiones`, `sesiones_con_engagement`, `conversiones`, `sesiones_con_conversion`, `segundos_interaccion` |
+| `fact_ga4_sitio_dia` | GA4 | `fecha`, `canal`, `sesiones`, `sesiones_con_engagement`, `conversiones` (totales del sitio; alimenta tarjetas, gráficas y embudo) |
 | `fact_ga4_conversion_dia` | GA4 | `fecha`, `path`, `canal`, `nombre_evento`, `conversiones` |
 
 Notas importantes:
@@ -153,6 +154,7 @@ Vercel Pro (20 USD/mes) + Clerk gratuito en modo "solo por invitación". Costo t
 - `fact_rank_daily` solo tiene el 3 de diciembre (276 filas): falta el histórico desde el 4 de agosto. Hasta entonces no hay tendencias ni comparaciones de posición.
 - `segundos_interaccion` y `sesiones_con_conversion` llegan NULL en `fact_ga4_pagina_dia`. La aplicación ya los muestra como s/m (cambio en esta rama); analítica debe incluirlos en el informe de Fivetran.
 - Ninguna fila de `fact_rank_daily` tiene `aio_verificado`: la citación en IA aparece como s/m.
+- **Sesiones infladas por página (corregido en la app):** `fact_ga4_pagina_dia` usa `pagePath`, no la página de entrada, así que sumar páginas daba 1,426 sesiones contra 1,073 del sitio. El Resumen ahora lee `fact_ga4_sitio_dia` (1,073; cambio contra el periodo anterior ▲ 29.9%, antes ▲ 8.9%). **Pendiente de decidir:** la tabla de páginas sigue sin sumar al total; o analítica reconstruye la vista con la página de entrada (`landingPage`), o se ajustan los textos de ayuda de la tabla.
 - La conversión de GA4 orgánico es mínima en el periodo (1 conversión del 5 de nov al 2 de dic).
 
 **Para ti / el equipo**
