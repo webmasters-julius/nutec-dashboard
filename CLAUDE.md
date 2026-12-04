@@ -197,7 +197,7 @@ Las reglas de estado y de alertas están en el Anexo B de `01_Analitica_Modelo_D
 
 **Construido (16 de noviembre de 2026):** Resumen orgánico, Estrategia por cluster con el panel de cada búsqueda, Guía de lectura y control de acceso con Clerk (sin probar con llaves), todo sobre datos de ejemplo (`NUTEC_DATA_SOURCE=ejemplo`).
 
-**Conectado a BigQuery (3 de diciembre de 2026):** con `NUTEC_DATA_SOURCE=bigquery` las dos vistas cargan con datos reales de `nutec_marts` (verificado en local). Limitaciones de los datos de ese día: `fact_rank_daily` solo trae el 3 de diciembre (sin histórico de posiciones ni comparaciones), `segundos_interaccion` y `sesiones_con_conversion` de GA4 llegan NULL (se muestran como s/m), y la citación en IA no se verifica todavía. Faltan `dim_pagina`, `fact_gsc_query_dia`, `fact_gsc_query_pagina_dia` y `fact_ga4_conversion_dia`, que necesitan las vistas Página, Keyword y Descubrimiento.
+**Conectado a BigQuery (3 de diciembre de 2026):** con `NUTEC_DATA_SOURCE=bigquery` las dos vistas cargan con datos reales de `nutec_marts` (verificado en local). Limitaciones de los datos de ese día: `fact_rank_daily` solo trae el 3 de diciembre (sin histórico de posiciones ni comparaciones), `segundos_interaccion` de GA4 sigue sin llegar en la tabla del sitio (s/m; `sesiones_con_conversion` ya llega desde el 4 de diciembre), y la citación en IA no se verifica todavía. Faltan `dim_pagina`, `fact_gsc_query_dia`, `fact_gsc_query_pagina_dia` y `fact_ga4_conversion_dia`, que necesitan las vistas Página, Keyword y Descubrimiento.
 
 **Pendiente:** las vistas Cluster, Página (hoy un marcador en `/pagina`) y Descubrimiento.
 

@@ -170,9 +170,10 @@ async function gscPorPagina(v: Ventana): Promise<FilaGscPagina[]> {
 async function ga4SitioPorDia(v: Ventana, canal: string): Promise<FilaGa4Dia[]> {
   "use cache";
   cacheLife("hours");
-  const filas = await consultar<{ fecha: unknown; sesiones: unknown; sesiones_con_engagement: unknown; conversiones: unknown }>({
+  const filas = await consultar<{ fecha: unknown; sesiones: unknown; sesiones_con_engagement: unknown; conversiones: unknown; sesiones_con_conversion: unknown }>({
     query: `SELECT fecha, SUM(sesiones) AS sesiones, SUM(sesiones_con_engagement) AS sesiones_con_engagement,
-                   SUM(conversiones) AS conversiones
+                   SUM(conversiones) AS conversiones,
+                   SUM(sesiones_con_conversion) AS sesiones_con_conversion
             FROM ${tabla("fact_ga4_sitio_dia")}
             WHERE fecha BETWEEN @desde AND @hasta AND canal = @canal GROUP BY fecha ORDER BY fecha`,
     params: { desde: fechaParam(v.desde), hasta: fechaParam(v.hasta), canal },
@@ -182,8 +183,8 @@ async function ga4SitioPorDia(v: Ventana, canal: string): Promise<FilaGa4Dia[]> 
     sesiones: n(f.sesiones),
     sesionesConEngagement: n(f.sesiones_con_engagement),
     conversiones: n(f.conversiones),
-    // La tabla del sitio no las trae: sin medir, no cero.
-    sesionesConConversion: null,
+    // SUM de todo NULL da NULL: sin medir se conserva.
+    sesionesConConversion: nn(f.sesiones_con_conversion),
     segundosInteraccion: null,
   }));
 }

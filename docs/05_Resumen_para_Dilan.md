@@ -152,7 +152,7 @@ Vercel Pro (20 USD/mes) + Clerk gratuito en modo "solo por invitación". Costo t
 
 **Hallazgos de la conexión (3 de diciembre de 2026)**
 - `fact_rank_daily` solo tiene el 3 de diciembre (276 filas): falta el histórico desde el 4 de agosto. Hasta entonces no hay tendencias ni comparaciones de posición.
-- `segundos_interaccion` y `sesiones_con_conversion` llegan NULL en `fact_ga4_pagina_dia`. La aplicación ya los muestra como s/m (cambio en esta rama); analítica debe incluirlos en el informe de Fivetran.
+- `sesiones_con_conversion` ya llega (4 dic) en la vista por página y en `fact_ga4_sitio_dia`; el Resumen muestra tasa de conversión real (0.1% = 1 de 1,071). `segundos_interaccion` falta en la tabla del sitio, así que el tiempo promedio de las tarjetas sigue en s/m.
 - Ninguna fila de `fact_rank_daily` tiene `aio_verificado`: la citación en IA aparece como s/m.
 - **Sesiones infladas por página (corregido en la app):** `fact_ga4_pagina_dia` usa `pagePath`, no la página de entrada, así que sumar páginas daba 1,426 sesiones contra 1,073 del sitio. El Resumen ahora lee `fact_ga4_sitio_dia` (1,073; cambio contra el periodo anterior ▲ 29.9%, antes ▲ 8.9%). **Pendiente de decidir:** la tabla de páginas sigue sin sumar al total; o analítica reconstruye la vista con la página de entrada (`landingPage`), o se ajustan los textos de ayuda de la tabla.
 - La conversión de GA4 orgánico es mínima en el periodo (1 conversión del 5 de nov al 2 de dic).
