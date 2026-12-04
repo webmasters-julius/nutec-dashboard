@@ -252,7 +252,7 @@ La columna de posición se llama `posicion_gsc`, no `posicion`, para que nadie l
 | Tabla | Columnas |
 |---|---|
 | `fact_ga4_pagina_dia` | `fecha`, `path` (página de entrada), `canal`, `sesiones`, `sesiones_con_engagement`, `conversiones`, `sesiones_con_conversion`, `segundos_interaccion` |
-| `fact_ga4_sitio_dia` | `fecha`, `canal`, `sesiones`, `sesiones_con_engagement`, `conversiones` (**totales del sitio**; no trae `sesiones_con_conversion` ni `segundos_interaccion`). Es la fuente de las tarjetas, gráficas y embudo del Resumen: las sesiones no se suman entre páginas |
+| `fact_ga4_sitio_dia` | `fecha`, `canal`, `sesiones`, `sesiones_con_engagement`, `conversiones`, `sesiones_con_conversion` (**totales del sitio**; no trae `segundos_interaccion`). Es la fuente de las tarjetas, gráficas y embudo del Resumen: las sesiones no se suman entre páginas |
 | `fact_ga4_conversion_dia` | `fecha`, `path` (página de entrada), `canal`, `nombre_evento`, `conversiones` |
 
 **`segundos_interaccion`** (añadida el 6 de noviembre de 2026 para la tabla de rendimiento por página): `userEngagementDuration` del mismo informe de tráfico por página de entrada. Hay que incluirla en el informe del conector de Fivetran y en la tabla.
@@ -261,7 +261,7 @@ La columna de posición se llama `posicion_gsc`, no `posicion`, para que nadie l
 
 **`fact_ga4_usuarios_periodo` se eliminó del modelo el 16 de noviembre de 2026**: el dashboard no muestra usuarios (ver sección 2.2) y la aplicación no consulta esa tabla.
 
-**Columnas sin medir (verificado el 3 de diciembre de 2026):** en la vista `fact_ga4_pagina_dia`, `sesiones_con_conversion` y `segundos_interaccion` llegan en NULL para todos los canales. La aplicación las trata como "sin medir" (s/m) y no como cero; en cuanto analítica las llene, las cifras aparecen solas. Se pidió incluirlas en el informe del conector de Fivetran.
+**Columnas sin medir:** el 3 de diciembre de 2026 `sesiones_con_conversion` y `segundos_interaccion` llegaban NULL. El 4 de diciembre analítica las llenó en `fact_ga4_pagina_dia` (0 cuando no hubo conversión) y agregó `sesiones_con_conversion` a `fact_ga4_sitio_dia`. `segundos_interaccion` sigue ausente en la tabla del sitio, así que el tiempo promedio del Resumen es s/m. Si una columna vuelve a llegar NULL, la aplicación la muestra como s/m y no como cero.
 
 Los eventos van en formato largo —un renglón por evento— y no como columnas. Así, cuando NUTEC configure un evento nuevo, aparece solo, sin cambiar la estructura de la tabla.
 
